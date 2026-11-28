@@ -1,9 +1,6 @@
 cask_args appdir: '/Applications'
 
-tap 'zero-sh/tap'
-
 # brew 'ack'
-# brew 'apply-user-defaults' #see: github.com/zero-sh/apply-user-defaults
 # brew 'cocoapods'
 brew 'coreutils'
 brew 'gh'
@@ -38,12 +35,15 @@ cask '1password'
 cask 'canva'
 # cask 'chronosync'
 cask 'claude'
-# cask 'docker'  # Removed - not used in production
+# cask 'codex'
+# cask 'docker-desktop'  # not used in production
 cask 'daisydisk'
 cask 'dropbox'
 cask 'firefox'
 # cask 'github'
+# cask 'gemini'
 cask 'google-chrome'
+# cask 'imageoptim'
 # cask 'launchcontrol'
 cask 'macwhisper'
 cask 'microsoft-teams'
@@ -61,6 +61,7 @@ cask 'slack'
 # cask 'trader-workstation'
 cask 'vlc'
 # cask 'visual-studio-code'
+# cask 'wispr-flow'
 cask 'zoom'
 
 # mas "1Blocker", id: 1365531024
@@ -70,6 +71,6 @@ cask 'zoom'
 # mas "Pixelmator Pro", id: 1289583905
 # mas "Postico", id: 1031280567
 # mas "DaisyDisk", id: 411643860
-# mas "XCode", id: 497799835
+# mas "Xcode", id: 497799835
 # mas "Slack for Desktop", id: 803453959
 # mas "Bumpr", id: 1166066070

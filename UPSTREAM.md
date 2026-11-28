@@ -1,118 +1,44 @@
-# Upstream Synchronization Guide
+# Syncing with upstream
 
-This document tracks differences between this fork (HokuNZ/dotfiles) and the parent repository (rowan/dotfiles), and provides a plan for selective updates.
+`HokuNZ/dotfiles` is the Hoku team fork of `rowan/dotfiles`. The fork carries its own commits, so GitHub's "Sync fork" button can't be used: it only fast-forwards or discards fork commits. Sync with a merge on a branch, reviewed as a PR.
 
-## Fork Philosophy
-This fork (HokuNZ/dotfiles) maintains a minimal subset of the parent repository, with most packages and features commented out for a lean installation.
+## Deliberate divergences
 
-## Current Differences from Parent
+Keep these on every merge. Upstream changes to these files need a decision, not a blind "take theirs".
 
-### 1. Brewfile (apps/homebrew/Brewfile)
-**Fork (minimal):**
-- Most brew packages commented out (ack, cocoapods, coreutils, gh, etc.)
-- Limited casks enabled (1password, browsers, productivity tools)
-- All Mac App Store apps commented out
+| Area | Fork | Upstream |
+|---|---|---|
+| `apps/homebrew/Brewfile` | Minimal team set. Unwanted entries are **commented out, not deleted**, to keep diffs small | Full personal set |
+| `apps/claude/install.zsh` | Copies `CLAUDE.md` if missing, and each missing entry of `skills/`, `commands/`, `agents/`; never overwrites. No `settings.json`, hooks or plugins | Symlinks everything, jq-merges `settings.json`, installs plugins |
+| `apps/claude/CLAUDE.md` | Team default. Port generic rules from upstream; strip anything personal (names, Dropbox paths, licences, stacks) | Rowan's personal global instructions |
+| `scripts/defaults.zsh` | No system defaults; only adds a few Dock apps via `add_dock_app` | ~20 `defaults write` calls, Safari, Calendar, full Dock reset |
+| `apps/postico/` | Deleted (contains production connection favourites) | Present |
+| `AGENTS.md` | "This fork" section at the top; Claude config section describes copying, not symlinks | Describes upstream behaviour |
+| `apps/ruby/install.zsh` | Same, but a failed `gem install` warns instead of aborting `dot` | `gem install` unguarded under `set -e` |
+| `apps/tmux/` | Accepted as-is: install appends any missing `default-projects` line on every `dot`, so pruned defaults return. Prune personal projects from `default-projects` here | Same |
+| `apps/claude/commands/second-opinion.md` | Deleted (needs `codex`/`gemini`, not in the team Brewfile) | Present |
+| `apps/tmux/default-projects` | Personal projects removed (e.g. `SwiftIMAP`) | Rowan's project list |
+| `UPSTREAM.md` (this file) | Fork only | n/a |
 
-**Parent (full):**
-- All brew packages active (30+ packages)
-- Additional casks (audacity, calibre, canva, chronosync, etc.)
-- Mac App Store apps active (1Blocker, Pixelmator Pro, Postico, etc.)
-- PostgreSQL updated from v14 to v17
+## Procedure
 
-### 2. New Files in Parent
-- `scripts/cleanup.zsh`: One-time cleanup script for Docker conflicts and deprecated taps
-- `scripts/code.zsh`: VS Code configuration script
-- `apps/postico/*.pgfav`: Database favorites for Postico app
-- Parent has its own `CLAUDE.md` file
-
-### 3. Enhanced Features in Parent
-- `bin/dot` has `--upgrade` flag to upgrade Homebrew packages
-- Updated terminal configuration with additional functions
-- Ruby environment updated for newer rbenv
-- System user defaults expanded
-- Install script includes Rosetta installation for Apple Silicon
-
-### 4. Recent Parent Changes (2024)
-- Added Claude Code AI assistant integration
-- Removed Docker from default installation
-- Updated from PostgreSQL 14 to 17
-- Added cleanup scripts for removing Docker remnants
-- Enhanced error handling and user feedback
-
-## Refresh Plan from Parent Repository
-
-### Phase 1: Preparation
-1. **Backup current state**: Create a branch to preserve current minimal configuration
-2. **Review parent commits**: Analyze changes since last sync (approximately 20+ commits)
-3. **Identify critical updates**: Security fixes, compatibility updates, bug fixes
-
-### Phase 2: Selective Merge Strategy
-
-#### Core Infrastructure Updates (Recommended)
-- Update `bin/dot` with `--upgrade` flag
-- Add `scripts/cleanup.zsh` for one-time fixes
-- Update `scripts/install.zsh` with Rosetta installation
-- Update PostgreSQL reference from v14 to v17 (keep commented)
-
-#### Optional Additions (Review case-by-case)
-- `scripts/code.zsh` for VS Code users
-- System user defaults updates
-- Terminal configuration enhancements
-
-#### Skip/Defer (Not needed for minimal setup)
-- Postico database favorites
-- Uncommented Brewfile packages
-- Parent's CLAUDE.md (keep fork-specific version)
-
-### Phase 3: Implementation Steps
 ```bash
-# 1. Create backup branch
-git checkout -b pre-refresh-backup
-
-# 2. Switch back to main
-git checkout main
-
-# 3. Fetch latest upstream
 git fetch upstream
+git rev-list --left-right --count upstream/main...main   # behind / ahead
 
-# 4. Cherry-pick specific commits or manually apply changes
-# (Recommended: manual application to maintain minimal nature)
+# Preview conflicts without touching the working tree
+git merge-tree --write-tree --name-only main upstream/main
 
-# 5. Test installation on clean environment if possible
+git checkout -b sync-upstream-YYYY-MM
+git merge upstream/main --no-ff --no-commit
 ```
 
-### Phase 4: Testing Checklist
-- [ ] `dot` command works with existing options
-- [ ] `dot --upgrade` flag functions correctly
-- [ ] Installation script runs without errors
-- [ ] Brewfile maintains minimal package set
-- [ ] No unintended packages get installed
+Then:
 
-## Recommended Immediate Actions
-1. Apply critical bug fixes and compatibility updates
-2. Keep Brewfile minimal but update version references
-3. Add cleanup.zsh for potential Docker cleanup needs
-4. Update dot command with --upgrade option
-5. Keep fork-specific CLAUDE.md
+1. Resolve conflicts using the divergences table above.
+2. **Review the files that merged without conflicts too.** Upstream lines can silently re-enable packages or behaviour the fork removed (e.g. an enabled Brewfile cask next to an unchanged commented line). `git diff --cached main --stat`, then read each diff.
+3. Check new upstream scripts for tools the fork doesn't install (see `LEARNINGS.md`: "Watch for missing dependencies").
+4. Update this table and `AGENTS.md` if a new divergence appears.
+5. `zsh -n` every changed `*.zsh`, commit the merge, open a PR into `main`.
 
-## Sync Commands Reference
-```bash
-# View differences
-git fetch upstream
-git diff main upstream/main --stat
-
-# Check specific file differences
-git diff main upstream/main -- apps/homebrew/Brewfile
-
-# View recent upstream commits
-git log upstream/main --oneline -20
-
-# Cherry-pick specific commit
-git cherry-pick <commit-hash>
-
-# Manual merge with careful review
-git merge upstream/main --no-commit --no-ff
-git status
-# Review and selectively stage changes
-git add -p
-```
+Fixes made in the fork that upstream would also want go upstream as a separate PR, not as a fork-only commit; otherwise the same change lands twice under different SHAs and conflicts on the next sync.
