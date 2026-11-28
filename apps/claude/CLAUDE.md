@@ -42,14 +42,7 @@ You're helping a member of the Hoku team.
 ## Workflow
 - Start with the spec, often a GitHub issue (`gh issue view <n> --comments`) or a markdown file in `docs/`. Read before implementing
 - Every non-trivial change on its own branch. Creating branches is fine; commits and pushes require permission
-- Before creating a PR, run the `code-reviewer` sub-agent, plus `security-reviewer` where relevant and `spec-checker` if there's an issue
 - Before merging, run `/learnings` to capture lessons from the PR
-
-## Sub-agents
-- `verifier`: full build/tests/lint/typecheck; PASS/FAIL/PARTIAL verdict
-- `code-reviewer`: fresh-context diff review
-- `security-reviewer`: read-only security check
-- `spec-checker`: verifies implementation against a GitHub issue
 
 ## Dev Environment
 - OS: macOS

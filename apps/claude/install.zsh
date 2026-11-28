@@ -3,9 +3,6 @@
 # but never overwrite existing config. Old symlinks from a previous
 # install are migrated to local copies.
 #
-# settings.json and hooks/ are deliberately not installed: the repo copies
-# carry upstream's personal choices (skipped permission prompts, plugins,
-# a Stop hook that expects project-local verify scripts).
 
 CLAUDE_DIR="$HOME/.claude"
 CLAUDE_MD="$CLAUDE_DIR/CLAUDE.md"
@@ -80,4 +77,3 @@ copy_default_dir() {
 
 copy_default_dir skills
 copy_default_dir commands
-copy_default_dir agents

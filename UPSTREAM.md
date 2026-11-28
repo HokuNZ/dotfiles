@@ -9,14 +9,15 @@ Keep these on every merge. Upstream changes to these files need a decision, not 
 | Area | Fork | Upstream |
 |---|---|---|
 | `apps/homebrew/Brewfile` | Minimal team set. Unwanted entries are **commented out, not deleted**, to keep diffs small | Full personal set |
-| `apps/claude/install.zsh` | Copies `CLAUDE.md` if missing, and each missing entry of `skills/`, `commands/`, `agents/`; never overwrites. No `settings.json`, hooks or plugins | Symlinks everything, jq-merges `settings.json`, installs plugins |
+| `apps/claude/install.zsh` | Copies `CLAUDE.md` if missing, and each missing entry of `skills/` and `commands/`; never overwrites. No settings, hooks, plugins or agents | Symlinks everything, jq-merges `settings.json`, installs plugins |
+| Developer tooling in `apps/claude/` | Deleted: `agents/`, `hooks/`, `settings.json`, `commands/copilot-review.md`, `commands/second-opinion.md`. When upstream edits one, the merge shows a modify/delete conflict: resolve with `git rm` | Present |
 | `apps/claude/CLAUDE.md` | Team default. Port generic rules from upstream; strip anything personal (names, Dropbox paths, licences, stacks) | Rowan's personal global instructions |
 | `scripts/defaults.zsh` | No system defaults; only adds a few Dock apps via `add_dock_app` | ~20 `defaults write` calls, Safari, Calendar, full Dock reset |
 | `apps/postico/` | Deleted (contains production connection favourites) | Present |
-| `AGENTS.md` | "This fork" section at the top; Claude config section describes copying, not symlinks | Describes upstream behaviour |
+| `LEARNINGS.md` | Fork's own, trimmed to lessons that apply here. Keep ours on conflict | Includes lessons about upstream's developer tooling |
+| `AGENTS.md` | Fork's own team version. Keep ours on conflict; port only what is true of this repo | Upstream's developer-oriented version |
 | `apps/ruby/install.zsh` | Same, but a failed `gem install` warns instead of aborting `dot` | `gem install` unguarded under `set -e` |
 | `apps/tmux/` | Accepted as-is: install appends any missing `default-projects` line on every `dot`, so pruned defaults return. Prune personal projects from `default-projects` here | Same |
-| `apps/claude/commands/second-opinion.md` | Deleted (needs `codex`/`gemini`, not in the team Brewfile) | Present |
 | `apps/tmux/default-projects` | Personal projects removed (e.g. `SwiftIMAP`) | Rowan's project list |
 | `UPSTREAM.md` (this file) | Fork only | n/a |
 
