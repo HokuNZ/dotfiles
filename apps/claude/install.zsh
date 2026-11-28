@@ -1,7 +1,8 @@
-# Set up Claude Code user config at ~/.claude/CLAUDE.md
-# This file is personal to each user - we copy a default on first setup
-# but never overwrite an existing config. Old symlinks from a previous
+# Set up Claude Code user config in ~/.claude/
+# These files are personal to each user - we copy defaults on first setup
+# but never overwrite existing config. Old symlinks from a previous
 # install are migrated to local copies.
+#
 
 CLAUDE_DIR="$HOME/.claude"
 CLAUDE_MD="$CLAUDE_DIR/CLAUDE.md"
@@ -45,22 +46,34 @@ fi
 #     echo "\033[00;33mWarning: claude CLI not found, skipping plugin installation\033[0m"
 # fi
 
-# Install default skills on first setup (users can add/modify their own)
-SKILLS_DIR="$HOME/.claude/skills"
-SOURCE_SKILLS_DIR="$DOTFILES/apps/claude/skills"
+# copy_default_dir NAME
+# Copies each entry of apps/claude/NAME into ~/.claude/NAME unless an entry
+# with that name already exists, so users keep their own edits and still pick
+# up new defaults. A deleted default comes back on the next run. A symlink from
+# an earlier install is replaced with a real copy.
+copy_default_dir() {
+    local name="$1"
+    local target="$CLAUDE_DIR/$name"
+    local src="$DOTFILES/apps/claude/$name"
+    local entry
 
-if [[ ! -d "$SOURCE_SKILLS_DIR" ]]; then
-    echo "\033[00;33mWarning: Source skills directory not found: $SOURCE_SKILLS_DIR\033[0m"
-elif [[ -L "$SKILLS_DIR" ]]; then
-    # Migrate from old symlink approach: replace with a real copy
-    rm "$SKILLS_DIR"
-    cp -R "$SOURCE_SKILLS_DIR" "$SKILLS_DIR"
-    echo "Migrated $SKILLS_DIR from symlink to local copy"
-elif [[ -d "$SKILLS_DIR" ]]; then
-    # Skills directory already exists - don't touch it
-    :
-else
-    # First-time setup: copy the defaults
-    cp -R "$SOURCE_SKILLS_DIR" "$SKILLS_DIR"
-    echo "Created default skills at $SKILLS_DIR"
-fi
+    if [[ ! -d "$src" ]]; then
+        echo "\033[00;33mWarning: Source directory not found: $src\033[0m"
+        return 0
+    fi
+
+    if [[ -L "$target" ]]; then
+        rm "$target"
+        echo "Migrated $target from symlink to local copy"
+    fi
+    mkdir -p "$target"
+
+    for entry in "$src"/*(N); do
+        if [[ ! -e "$target/${entry:t}" ]]; then
+            cp -R "$entry" "$target/" && echo "Added default $name/${entry:t}"
+        fi
+    done
+}
+
+copy_default_dir skills
+copy_default_dir commands

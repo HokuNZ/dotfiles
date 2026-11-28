@@ -61,6 +61,10 @@ This:
 - `dot -e` or `dot --edit` - Opens dotfiles directory in your editor
 - `dot -h` or `dot --help` - Shows help message
 
+## syncing with upstream
+
+This is the Hoku team fork of [rowan/dotfiles](https://github.com/rowan/dotfiles). See [UPSTREAM.md](UPSTREAM.md) before merging upstream changes.
+
 ---
 
 Inspired by: https://github.com/holman/dotfiles
